@@ -39,7 +39,7 @@
   .btn-soft:hover { background: var(--brand-100); }
   .hero-photo img {
     width: 100%; max-width: 320px; height: auto; margin: 0 auto;
-    aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 30%; /* keep her face centered in the circle */
+    aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% calc(30% - 20px); /* face centered in the circle, nudged up 20px */
     border-radius: 50%; border: 6px solid white; background: var(--brand-100);
     box-shadow: 0 10px 30px rgba(31, 63, 67, 0.12);
     /* Soft and warm: "Warm" + "Soft fade" from the filter picker */
