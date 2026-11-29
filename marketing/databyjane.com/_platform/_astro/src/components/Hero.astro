@@ -15,7 +15,9 @@
       <a class="btn-soft" href="#contact">Let's talk about your data</a>
     </div>
     <div class="hero-photo">
-      <img src="/images/jane.jpg" alt="Jane Meik" width="1200" height="1600" />
+      <div class="frame">
+        <img src="/images/jane.jpg" alt="Jane Meik" width="1200" height="1600" />
+      </div>
     </div>
   </div>
 </section>
@@ -37,11 +39,17 @@
     padding: 0.7rem 1.5rem; transition: background 0.15s;
   }
   .btn-soft:hover { background: var(--brand-100); }
-  .hero-photo img {
-    width: 100%; max-width: 320px; height: auto; margin: 0 auto;
-    aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% calc(30% - 20px); /* face centered in the circle, nudged up 20px */
+  .hero-photo .frame {
+    width: 100%; max-width: 320px; margin: 0 auto; aspect-ratio: 1 / 1; overflow: hidden;
     border-radius: 50%; border: 6px solid white; background: var(--brand-100);
     box-shadow: 0 10px 30px rgba(31, 63, 67, 0.12);
+  }
+  .hero-photo img {
+    /* 20px larger than the circle so the photo can sit 10px right of center
+       (no left margin) with its face nudged up from the 50% 30% crop. */
+    display: block; max-width: none;
+    width: calc(100% + 20px); height: calc(100% + 20px); margin: -10px 0 0 0;
+    object-fit: cover; object-position: 50% calc(30% - 17px);
     /* Soft and warm: "Warm" + "Soft fade" from the filter picker */
     filter: sepia(0.15) saturate(1) contrast(0.92) brightness(1.05);
   }
