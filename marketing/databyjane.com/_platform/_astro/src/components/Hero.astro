@@ -15,12 +15,7 @@
       <a class="btn-soft" href="#contact">Let's talk about your data</a>
     </div>
     <div class="hero-photo">
-      <!-- TODO(placeholder): replace with a real photo of Jane -->
-      <img
-        src="/images/jane-placeholder.svg"
-        alt="Placeholder for a photo of Jane Meik"
-        width="320" height="320"
-      />
+      <img src="/images/jane.jpg" alt="Jane Meik" width="1200" height="1600" />
     </div>
   </div>
 </section>
@@ -44,8 +39,11 @@
   .btn-soft:hover { background: var(--brand-100); }
   .hero-photo img {
     width: 100%; max-width: 320px; height: auto; margin: 0 auto;
-    border-radius: 50%; border: 6px solid white;
+    aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 30%; /* keep her face centered in the circle */
+    border-radius: 50%; border: 6px solid white; background: var(--brand-100);
     box-shadow: 0 10px 30px rgba(31, 63, 67, 0.12);
+    /* Soft and warm: "Warm" + "Soft fade" from the filter picker */
+    filter: sepia(0.15) saturate(1) contrast(0.92) brightness(1.05);
   }
 </style>
 <!-- </product> -->
