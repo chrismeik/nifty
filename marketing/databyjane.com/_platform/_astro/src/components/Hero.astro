@@ -7,21 +7,22 @@
       <!-- TODO(placeholder): confirm tagline with Jane -->
       <p class="eyebrow">Data by Jane</p>
       <h1 id="hero-title">Jane Meik</h1>
-      <p class="tagline">Part-time data help for school districts</p>
+      <p class="tagline">Part-time data support for school districts</p>
       <p class="intro">
         Hi, my name is Jane. I've spent years helping schools make sense of their
         data, and now I help smaller districts do the same, a few hours a week.
       </p>
-      <a class="btn-soft" href="#contact">Let's talk about your data</a>
+      <a class="btn-soft" href="#contact">Get in touch today</a>
     </div>
-    <div class="hero-photo">
-      <!-- TODO(placeholder): replace with a real photo of Jane -->
-      <img
-        src="/images/jane-placeholder.svg"
-        alt="Placeholder for a photo of Jane Meik"
-        width="320" height="320"
-      />
-    </div>
+    <figure class="hero-photo">
+      <div class="frame">
+        <img src="/images/jane.jpg" alt="Jane Meik" width="1200" height="1600" />
+      </div>
+      <figcaption>
+        <span class="name">Jane Meik</span>
+        <span class="headline">Former teacher turned school data specialist</span>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
@@ -42,10 +43,23 @@
     padding: 0.7rem 1.5rem; transition: background 0.15s;
   }
   .btn-soft:hover { background: var(--brand-100); }
-  .hero-photo img {
-    width: 100%; max-width: 320px; height: auto; margin: 0 auto;
-    border-radius: 50%; border: 6px solid white;
+  .hero-photo { margin: 0; }
+  .hero-photo figcaption { text-align: center; margin-top: 1rem; }
+  .hero-photo .name { display: block; font-weight: 700; font-size: 1.15rem; color: var(--brand-900); }
+  .hero-photo .headline { display: block; font-size: 0.95rem; color: var(--ink-700); margin-top: 0.2rem; }
+  .hero-photo .frame {
+    width: 100%; max-width: 320px; margin: 0 auto; aspect-ratio: 1 / 1; overflow: hidden;
+    border-radius: 50%; border: 6px solid white; background: var(--brand-100);
     box-shadow: 0 10px 30px rgba(31, 63, 67, 0.12);
+  }
+  .hero-photo img {
+    /* 20px larger than the circle so the photo can sit 10px right of center
+       (no left margin) with its face nudged up from the 50% 30% crop. */
+    display: block; max-width: none;
+    width: calc(100% + 20px); height: calc(100% + 20px); margin: -10px 0 0 0;
+    object-fit: cover; object-position: 50% calc(30% - 17px);
+    /* Soft and warm: "Warm" + "Soft fade" from the filter picker */
+    filter: sepia(0.15) saturate(1) contrast(0.92) brightness(1.05);
   }
 </style>
 <!-- </product> -->
