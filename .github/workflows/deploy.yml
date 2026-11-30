@@ -69,7 +69,7 @@ jobs:
             printf "AWS_ACCESS_KEY_ID=%s\n" "$AWS_ACCESS_KEY_ID" >> "$ENV_FILE"
             printf "AWS_SECRET_ACCESS_KEY=%s\n" "$AWS_SECRET_ACCESS_KEY" >> "$ENV_FILE"
             printf "AWS_REGION=us-east-1\n" >> "$ENV_FILE"
-            printf "S3_COPY_ENABLED=false\n" >> "$ENV_FILE"
+            printf "S3_COPY_ENABLED=true\n" >> "$ENV_FILE"
             printf "S3_COPY_BUCKET=veratree-nifty-prod\n" >> "$ENV_FILE"
             printf "S3_COPY_PREFIX=\n" >> "$ENV_FILE"
             printf "VERATREE_SERVER_IP=%s\n" "$EC2_HOST" >> "$ENV_FILE"
