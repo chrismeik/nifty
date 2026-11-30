@@ -23,7 +23,21 @@ npm run build    # static output in dist/
 - `_platform/_astro/src/styles/_tokens.css` — color/layout tokens
 - `product.json` — product manifest; component ids match the `<product id>` markers in the source
 
-## Not deployed yet
+## Visitor analytics
 
-There is deliberately no `_platform/_compose/` or `_platform/_nginx/` folder: `_root/_platform/up.sh`
-autodiscovers those, so adding them would put this site into the production deploy.
+Give each lead a link like `databyjane.com/?30` (`/?=30` works too). An inline script in
+`Layout.astro` posts every page view with `navigator.sendBeacon` to
+`POST /api/databyjane.com/visits`, and FastAPI writes one row to `jane.analytics`.
+
+- `_data/init.sql` — `jane` schema and `jane.analytics` table (`-- @seed: jane.analytics append`)
+- `_app/visits/routes.py` — the insert endpoint; also writes each row as parquet under
+  `_data/nifty/jane/analytics/date=YYYY-MM-DD/` and calls `copy_to_s3` (a no-op unless
+  `S3_COPY_ENABLED`), so a rebuilt database reloads every visit
+- nginx: the databyjane.com block in `marketing/niftyedtools.com/_platform/_nginx/nginx.prod.conf`
+  routes `/api/` to the API container
+- `npm run dev` proxies `/api` to a local API on port 8000
+
+```sql
+SELECT lead_id, count(*) AS views, min(created_at) AS first_seen, max(created_at) AS last_seen
+FROM jane.analytics WHERE lead_id IS NOT NULL GROUP BY lead_id ORDER BY last_seen DESC;
+```

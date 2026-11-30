@@ -2,23 +2,29 @@
   "id": "3912421f-f68d-4a0a-90f8-d2fb88d738bc",
   "name": "databyjane.com",
   "type": "product",
-  "description": "Data by Jane marketing site — one-page landing page for Jane Meik's part-time data help for school districts",
+  "description": "Data by Jane marketing site \u2014 one-page landing page for Jane Meik's part-time data help for school districts",
   "status": "draft",
-  "parents": ["b03f2494-2f14-449e-97a4-7971c81527b8"],
+  "parents": [
+    "b03f2494-2f14-449e-97a4-7971c81527b8"
+  ],
   "children": [
     {
       "id": "56ee1e87-f712-4a3e-9989-372f8e483e11",
       "name": "index",
       "type": "webpage",
       "description": "One-page landing page",
-      "parents": ["3912421f-f68d-4a0a-90f8-d2fb88d738bc"],
+      "parents": [
+        "3912421f-f68d-4a0a-90f8-d2fb88d738bc"
+      ],
       "children": [
         {
           "id": "54fa5918-5f9b-400a-aa25-bf2825061d52",
           "name": "index-hero",
           "type": "component",
           "description": "Name, tagline, photo, and soft CTA to #contact",
-          "parents": ["56ee1e87-f712-4a3e-9989-372f8e483e11"],
+          "parents": [
+            "56ee1e87-f712-4a3e-9989-372f8e483e11"
+          ],
           "children": []
         },
         {
@@ -26,7 +32,9 @@
           "name": "index-part-time",
           "type": "component",
           "description": "Part-time data help (5 to 20 hours a week) for districts without a full-time data specialist",
-          "parents": ["56ee1e87-f712-4a3e-9989-372f8e483e11"],
+          "parents": [
+            "56ee1e87-f712-4a3e-9989-372f8e483e11"
+          ],
           "children": []
         },
         {
@@ -34,8 +42,12 @@
           "name": "index-problems",
           "type": "component",
           "description": "Grid of common district data and reporting problems",
-          "parents": ["56ee1e87-f712-4a3e-9989-372f8e483e11"],
-          "dependencies": ["4f1f25e2-da6d-4095-9826-e538b5645fbe"],
+          "parents": [
+            "56ee1e87-f712-4a3e-9989-372f8e483e11"
+          ],
+          "dependencies": [
+            "4f1f25e2-da6d-4095-9826-e538b5645fbe"
+          ],
           "children": []
         },
         {
@@ -43,8 +55,12 @@
           "name": "index-experience",
           "type": "component",
           "description": "Jane's experience, one item per common problem",
-          "parents": ["56ee1e87-f712-4a3e-9989-372f8e483e11"],
-          "dependencies": ["4f1f25e2-da6d-4095-9826-e538b5645fbe"],
+          "parents": [
+            "56ee1e87-f712-4a3e-9989-372f8e483e11"
+          ],
+          "dependencies": [
+            "4f1f25e2-da6d-4095-9826-e538b5645fbe"
+          ],
           "children": []
         },
         {
@@ -52,7 +68,9 @@
           "name": "index-contact",
           "type": "component",
           "description": "Email and phone links with a friendly invitation to reach out",
-          "parents": ["56ee1e87-f712-4a3e-9989-372f8e483e11"],
+          "parents": [
+            "56ee1e87-f712-4a3e-9989-372f8e483e11"
+          ],
           "children": []
         }
       ]
@@ -61,8 +79,43 @@
       "id": "4f1f25e2-da6d-4095-9826-e538b5645fbe",
       "name": "problems-data",
       "type": "data",
-      "description": "src/data/problems.ts — shared list of problems and matching experience",
-      "parents": ["3912421f-f68d-4a0a-90f8-d2fb88d738bc"],
+      "description": "src/data/problems.ts \u2014 shared list of problems and matching experience",
+      "parents": [
+        "3912421f-f68d-4a0a-90f8-d2fb88d738bc"
+      ],
+      "children": []
+    },
+    {
+      "id": "4662355e-bc6e-4999-a3cc-c48594eab4b0",
+      "name": "nifty_db.jane",
+      "type": "schema",
+      "description": "Jane schema: visitor analytics for databyjane.com",
+      "status": "active",
+      "parents": [
+        "3912421f-f68d-4a0a-90f8-d2fb88d738bc"
+      ],
+      "children": [
+        {
+          "id": "3f7497f0-8a0f-4e70-89df-c537cf095e87",
+          "name": "jane.analytics",
+          "type": "table",
+          "description": "One row per page view; lead_id from the ?30 link, plus time, IP and browser",
+          "status": "active",
+          "parents": [
+            "4662355e-bc6e-4999-a3cc-c48594eab4b0"
+          ],
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "9063f589-8f6f-4d10-9a06-23780b8d497e",
+      "name": "visit-beacon",
+      "type": "component",
+      "description": "Inline script in Layout.astro that posts each page view to /api/databyjane.com/visits",
+      "parents": [
+        "3912421f-f68d-4a0a-90f8-d2fb88d738bc"
+      ],
       "children": []
     }
   ],

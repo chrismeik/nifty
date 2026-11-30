@@ -1,5 +1,7 @@
 import json
+import re
 import sys
+import types
 import importlib
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -19,6 +21,25 @@ warnings.filterwarnings("ignore", category=UserWarning, module="pydantic")
 PRODUCTS_DIR = Path("/root-product")
 
 
+def _import_app(product_dir: Path, name: str, app_slot: str):
+    """Import a product's _app package.
+
+    A product.json name with a dot (databyjane.com) is not a valid package name,
+    so its folder is registered under a safe name (databyjane_com) first.
+    """
+    parent = str(product_dir.parent)
+    if parent not in sys.path:
+        sys.path.insert(0, parent)
+    if "." not in name:
+        return importlib.import_module(f"{name}.{app_slot}")
+    safe = re.sub(r"\W", "_", name)
+    if safe not in sys.modules:
+        package = types.ModuleType(safe)
+        package.__path__ = [str(product_dir)]
+        sys.modules[safe] = package
+    return importlib.import_module(f"{safe}.{app_slot}")
+
+
 def _load_product_routers(app: FastAPI):
     _walk_routers(PRODUCTS_DIR, app)
 
@@ -33,10 +54,7 @@ def _walk_routers(base_dir: Path, app: FastAPI):
         if app_slot:
             manifest = json.loads(manifest_path.read_text())
             name = manifest["name"]
-            parent = str(product_dir.parent)
-            if parent not in sys.path:
-                sys.path.insert(0, parent)
-            module = importlib.import_module(f"{name}.{app_slot}")
+            module = _import_app(product_dir, name, app_slot)
             product_router = APIRouter(prefix=f"/{name}", tags=[name])
             product_router.include_router(module.router)
             app.include_router(product_router)

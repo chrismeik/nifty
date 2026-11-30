@@ -11,7 +11,11 @@ export default defineConfig({
   },
   vite: {
     server: {
-      allowedHosts: ['databyjane.com', 'www.databyjane.com']
+      allowedHosts: ['databyjane.com', 'www.databyjane.com'],
+      // npm run dev: send the visit beacon to the local API (port 8000)
+      proxy: {
+        '/api': { target: 'http://localhost:8000', rewrite: (p) => p.replace(/^\/api/, '') }
+      }
     },
     preview: {
       allowedHosts: 'all'
