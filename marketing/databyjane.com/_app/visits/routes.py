@@ -1,5 +1,7 @@
 # <product id="3f7497f0-8a0f-4e70-89df-c537cf095e87">
-"""POST /databyjane.com/visits: one row in jane.analytics per page view.
+"""POST /databyjane.com/visits: one row in jane.analytics per page view from a lead link.
+
+Visits with no valid lead_id (a plain databyjane.com visit) are dropped.
 
 The page sends it with navigator.sendBeacon, so the response body is never read.
 Each row is also written as parquet under _data/_postgres/nifty/jane/analytics/ (the
@@ -90,13 +92,17 @@ def _save_parquet(row: dict) -> None:
 
 @router.post("", status_code=204)
 async def record_visit(body: VisitRequest, request: Request, background_tasks: BackgroundTasks) -> Response:
+    lead_id = _clean_lead_id(body.lead_id)
+    if lead_id is None:
+        return Response(status_code=204)  # only visits from a lead's link are logged
+
     ip = _client_ip(request)
     if not await _allowed(ip):
         return Response(status_code=204)
 
     params = {
         "id":         uuid.uuid4(),
-        "lead_id":    _clean_lead_id(body.lead_id),
+        "lead_id":    lead_id,
         "event":      body.event,
         "path":       _cut(body.path, 255) or "/",
         "referrer":   _cut(body.referrer, 512),

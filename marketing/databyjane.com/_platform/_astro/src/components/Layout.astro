@@ -52,13 +52,15 @@ const { title, description } = Astro.props;
   <!-- <product id="9063f589-8f6f-4d10-9a06-23780b8d497e"> -->
   <script is:inline>
     // Log one visit to jane.analytics. databyjane.com/?30 and /?=30 both give lead_id "30".
+    // Visits without a lead id are not logged.
     (function () {
       try {
         var lead = location.search.replace(/^\?=?/, '').toLowerCase();
+        if (!/^[a-z0-9]{1,16}$/.test(lead)) return;
         var vid = localStorage.getItem('jv');
         if (!vid) { vid = crypto.randomUUID(); localStorage.setItem('jv', vid); }
         var body = JSON.stringify({
-          lead_id: /^[a-z0-9]{1,16}$/.test(lead) ? lead : null,
+          lead_id: lead,
           event: 'view',
           path: location.pathname,
           referrer: document.referrer || null,

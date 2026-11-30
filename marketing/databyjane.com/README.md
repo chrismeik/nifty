@@ -27,7 +27,8 @@ npm run build    # static output in dist/
 
 Give each lead a link like `databyjane.com/?30` (`/?=30` works too). An inline script in
 `Layout.astro` posts every page view with `navigator.sendBeacon` to
-`POST /api/databyjane.com/visits`, and FastAPI writes one row to `jane.analytics`.
+`POST /api/databyjane.com/visits`, and FastAPI writes one row to `jane.analytics`. Visits with no lead id
+are not logged.
 
 - `_data/_postgres/init.sql` — `jane` schema and `jane.analytics` table (`-- @seed: jane.analytics append`)
 - `_app/visits/routes.py` — the insert endpoint; also writes each row as parquet under
