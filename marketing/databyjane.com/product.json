@@ -10,7 +10,7 @@
   "children": [
     {
       "id": "56ee1e87-f712-4a3e-9989-372f8e483e11",
-      "name": "index",
+      "name": "databyjane-index",
       "type": "webpage",
       "description": "One-page landing page",
       "parents": [
@@ -19,7 +19,7 @@
       "children": [
         {
           "id": "54fa5918-5f9b-400a-aa25-bf2825061d52",
-          "name": "index-hero",
+          "name": "databyjane-index-hero",
           "type": "component",
           "description": "Name, tagline, photo, and soft CTA to #contact",
           "parents": [
@@ -29,7 +29,7 @@
         },
         {
           "id": "bda8b490-e955-40eb-96b0-e7f1b2e3606d",
-          "name": "index-part-time",
+          "name": "databyjane-index-part-time",
           "type": "component",
           "description": "Part-time data help (5 to 20 hours a week) for districts without a full-time data specialist",
           "parents": [
@@ -39,7 +39,7 @@
         },
         {
           "id": "978ffe15-85f7-416e-ad91-aeb0d2223c90",
-          "name": "index-problems",
+          "name": "databyjane-index-problems",
           "type": "component",
           "description": "Grid of common district data and reporting problems",
           "parents": [
@@ -52,7 +52,7 @@
         },
         {
           "id": "7cb6f15e-5e22-47fb-a859-b35914fd9890",
-          "name": "index-experience",
+          "name": "databyjane-index-experience",
           "type": "component",
           "description": "Jane's experience, one item per common problem",
           "parents": [
@@ -65,7 +65,7 @@
         },
         {
           "id": "cc7ecefd-69aa-4314-8c0e-94953e9bb8ef",
-          "name": "index-contact",
+          "name": "databyjane-index-contact",
           "type": "component",
           "description": "Email and phone links with a friendly invitation to reach out",
           "parents": [
@@ -77,7 +77,7 @@
     },
     {
       "id": "4f1f25e2-da6d-4095-9826-e538b5645fbe",
-      "name": "problems-data",
+      "name": "databyjane-problems-data",
       "type": "data",
       "description": "src/data/problems.ts \u2014 shared list of problems and matching experience",
       "parents": [
@@ -110,7 +110,7 @@
     },
     {
       "id": "9063f589-8f6f-4d10-9a06-23780b8d497e",
-      "name": "visit-beacon",
+      "name": "databyjane-visit-beacon",
       "type": "component",
       "description": "Inline script in Layout.astro that posts each page view to /api/databyjane.com/visits",
       "parents": [
