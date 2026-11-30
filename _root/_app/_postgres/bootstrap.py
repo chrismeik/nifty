@@ -53,7 +53,7 @@ async def _init_product(product_dir: Path, relationships: list):
     manifest = json.loads(manifest_path.read_text())
     name = manifest["name"]
 
-    sql_file = product_dir / "_data" / "init.sql"
+    sql_file = product_dir / "_data" / "_postgres" / "init.sql"
     if sql_file.exists():
         db_name, seed_order = _parse_seed_order(sql_file)
         await _init_postgres(product_dir, name)
@@ -85,7 +85,7 @@ def _parse_seed_order(sql_file: Path) -> tuple[str | None, list]:
 
 
 async def _init_postgres(product_dir: Path, name: str):
-    sql_file = product_dir / "_data" / "init.sql"
+    sql_file = product_dir / "_data" / "_postgres" / "init.sql"
     if not sql_file.exists():
         return
     statements = [s.strip() for s in sql_file.read_text().split(";") if s.strip()]
@@ -130,7 +130,7 @@ def _all_partitions(table_dir: Path) -> list[Path]:
 
 async def _load_reference_data(product_dir: Path, db_name: str | None, seed_order: list | None = None):
     """
-    Load reference/config data from _data/<db>/<schema>/<table>/<partition>/data.parquet.
+    Load reference/config data from _data/_postgres/<db>/<schema>/<table>/<partition>/data.parquet.
 
     seed_order entries are objects: {"table": "schema.table", "strategy": "latest|append|upsert"}
     - latest: most recent partition only — for config/reference data (schools, sessions)
@@ -139,7 +139,7 @@ async def _load_reference_data(product_dir: Path, db_name: str | None, seed_orde
 
     If db_name or seed_order is absent, nothing is loaded.
     """
-    data_root = product_dir / "_data" / db_name if db_name else None
+    data_root = product_dir / "_data" / "_postgres" / db_name if db_name else None
     if not data_root or not data_root.exists() or not seed_order:
         return
 
