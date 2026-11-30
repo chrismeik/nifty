@@ -14,11 +14,15 @@
       </p>
       <a class="btn-soft" href="#contact">Get in touch today</a>
     </div>
-    <div class="hero-photo">
+    <figure class="hero-photo">
       <div class="frame">
         <img src="/images/jane.jpg" alt="Jane Meik" width="1200" height="1600" />
       </div>
-    </div>
+      <figcaption>
+        <span class="name">Jane Meik</span>
+        <span class="headline">Former teacher turned school data specialist</span>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
@@ -39,6 +43,10 @@
     padding: 0.7rem 1.5rem; transition: background 0.15s;
   }
   .btn-soft:hover { background: var(--brand-100); }
+  .hero-photo { margin: 0; }
+  .hero-photo figcaption { text-align: center; margin-top: 1rem; }
+  .hero-photo .name { display: block; font-weight: 700; font-size: 1.15rem; color: var(--brand-900); }
+  .hero-photo .headline { display: block; font-size: 0.95rem; color: var(--ink-700); margin-top: 0.2rem; }
   .hero-photo .frame {
     width: 100%; max-width: 320px; margin: 0 auto; aspect-ratio: 1 / 1; overflow: hidden;
     border-radius: 50%; border: 6px solid white; background: var(--brand-100);
