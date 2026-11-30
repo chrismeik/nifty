@@ -2,7 +2,7 @@
 """POST /databyjane.com/visits: one row in jane.analytics per page view.
 
 The page sends it with navigator.sendBeacon, so the response body is never read.
-Each row is also written as parquet under _data/nifty/jane/analytics/ (the
+Each row is also written as parquet under _data/_postgres/nifty/jane/analytics/ (the
 `-- @seed: jane.analytics append` source for a rebuilt database) and copied to S3.
 """
 import ipaddress
@@ -24,7 +24,7 @@ log = logging.getLogger(__name__)
 
 router = APIRouter()
 
-_DATA_DIR = Path(__file__).resolve().parents[2] / "_data" / "nifty" / "jane" / "analytics"
+_DATA_DIR = Path(__file__).resolve().parents[2] / "_data" / "_postgres" / "nifty" / "jane" / "analytics"
 _LEAD_ID = re.compile(r"^[a-z0-9]{1,16}$")
 _RATE_WINDOW_SEC = 60
 _RATE_MAX_HITS = 30

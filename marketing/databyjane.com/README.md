@@ -29,9 +29,9 @@ Give each lead a link like `databyjane.com/?30` (`/?=30` works too). An inline s
 `Layout.astro` posts every page view with `navigator.sendBeacon` to
 `POST /api/databyjane.com/visits`, and FastAPI writes one row to `jane.analytics`.
 
-- `_data/init.sql` — `jane` schema and `jane.analytics` table (`-- @seed: jane.analytics append`)
+- `_data/_postgres/init.sql` — `jane` schema and `jane.analytics` table (`-- @seed: jane.analytics append`)
 - `_app/visits/routes.py` — the insert endpoint; also writes each row as parquet under
-  `_data/nifty/jane/analytics/date=YYYY-MM-DD/` and calls `copy_to_s3` (a no-op unless
+  `_data/_postgres/nifty/jane/analytics/date=YYYY-MM-DD/` and calls `copy_to_s3` (a no-op unless
   `S3_COPY_ENABLED`), so a rebuilt database reloads every visit
 - nginx: the databyjane.com block in `marketing/niftyedtools.com/_platform/_nginx/nginx.prod.conf`
   routes `/api/` to the API container
