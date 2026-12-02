@@ -1,0 +1,10 @@
+{
+  "id": "acbd5f56-8a57-4656-a3c0-5e56694be28e",
+  "name": "veratree.docs",
+  "type": "product",
+  "description": "VeraTree docs site — public-facing documentation for VeraTree OS",
+  "status": "draft",
+  "parents": ["b03f2494-2f14-449e-97a4-7971c81527b8"],
+  "children": [],
+  "capabilities": {}
+}
