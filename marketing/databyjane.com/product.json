@@ -2,6 +2,7 @@
   "id": "3912421f-f68d-4a0a-90f8-d2fb88d738bc",
   "name": "databyjane.com",
   "type": "product",
+  "domain": "databyjane.com",
   "description": "Data by Jane marketing site \u2014 one-page landing page for Jane Meik's part-time data help for school districts",
   "status": "draft",
   "parents": [
@@ -119,5 +120,9 @@
       "children": []
     }
   ],
-  "capabilities": {}
+  "capabilities": {},
+  "dependencies": [
+    "81413555-c89c-49eb-81b3-a02375b7cdf2",
+    "ff7689f1-5ae7-43c0-96fe-3784db4db612"
+  ]
 }

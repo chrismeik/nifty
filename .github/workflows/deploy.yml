@@ -4,10 +4,15 @@ on:
   push:
     branches:
       - main
+  # Weekly safe nginx restart, so certificates renewed by the certbot container get
+  # served even in weeks with no deploy. Mondays 11:00 UTC (3-4 AM Pacific).
+  schedule:
+    - cron: "0 11 * * 1"
 
 jobs:
   deploy:
     name: Deploy
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -77,4 +82,36 @@ jobs:
             # Deploy (prod lane: up.sh picks up compose.prod.yml / nginx.prod.conf)
             export ENVIRONMENT=prod
             bash _root/_platform/up.sh up -d --build 2>&1 | tail -20
-            bash _root/_platform/up.sh exec nginx nginx -s reload
+
+            # Certificates for any product domain that doesn't have one yet. Runs before
+            # the nginx test so a new site can ship its HTTPS server block in the same deploy.
+            export CERTBOT_EMAIL=chrismeik@gmail.com
+            CERTS_OK=1
+            bash _root/_platform/_nginx/certs.sh || CERTS_OK=0
+
+            # Apply the new nginx config: test in a throwaway container, restart (~1-2 s),
+            # check every domain over HTTPS, roll back if nginx doesn't come back.
+            # (`nginx -s reload` can't do this: the container keeps reading the old file.)
+            bash _root/_platform/_nginx/safe_restart.sh
+
+            [ "$CERTS_OK" = 1 ] || { echo "A certificate could not be issued; see certs output above"; exit 1; }
+
+  restart-nginx:
+    name: Weekly nginx restart (renewed certificates)
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Safe nginx restart on EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ec2-user
+          key: ${{ secrets.EC2_SSH_KEY }}
+          timeout: 3m
+          script: |
+            set -euo pipefail
+            cd ~/veratree/root
+            export ENVIRONMENT=prod
+            bash _root/_platform/_nginx/safe_restart.sh

@@ -2,6 +2,7 @@
   "id": "22d85d50-d362-47bd-99c3-c6794d3c181e",
   "name": "niftyedtools.com",
   "type": "product",
+  "domain": "niftyedtools.com",
   "description": "Nifty marketing site — public-facing pages including homepage, calculator, and about",
   "status": "active",
   "parents": ["b03f2494-2f14-449e-97a4-7971c81527b8"],
@@ -254,7 +255,10 @@
         { "id": "a8e2c654-9b17-4d83-f6a1-3c7d0e5b9f28", "name": "attendance-trajectory", "type": "component", "description": "Trajectory warning section", "parents": ["c3e8a142-7f56-4b29-d1e0-9a6f3b8c0e51"], "children": [] },
         { "id": "b9f3d765-2c48-4e94-a7b2-4d8f1e6c0a39", "name": "attendance-celebration", "type": "component", "description": "Streak celebration section", "parents": ["c3e8a142-7f56-4b29-d1e0-9a6f3b8c0e51"], "children": [] },
         { "id": "c0a4e876-3d59-4f05-b8c3-5e9a2f7d1b46", "name": "attendance-report", "type": "component", "description": "Monthly admin report section", "parents": ["c3e8a142-7f56-4b29-d1e0-9a6f3b8c0e51"], "children": [] },
-        { "id": "d1b5f987-4e6a-4016-c9d4-6f0b3a8e2c57", "name": "attendance-cta", "type": "component", "description": "CTA — Book a demo", "parents": ["c3e8a142-7f56-4b29-d1e0-9a6f3b8c0e51"], "children": [] }
+        { "id": "d1b5f987-4e6a-4016-c9d4-6f0b3a8e2c57", "name": "attendance-cta", "type": "component", "description": "CTA — Book a demo", "parents": ["c3e8a142-7f56-4b29-d1e0-9a6f3b8c0e51"], "children": [] },
+        { "id": "d951f8d4-2746-4de2-adad-78769859e167", "name": "attendance-truancy-letters", "type": "component", "description": "Truancy letters section (coming soon)", "parents": ["c3e8a142-7f56-4b29-d1e0-9a6f3b8c0e51"], "children": [] },
+        { "id": "a293aa84-c3af-48e5-88f9-0e2b9f26f0bf", "name": "attendance-certificates", "type": "component", "description": "Attendance certificates section (coming soon)", "parents": ["c3e8a142-7f56-4b29-d1e0-9a6f3b8c0e51"], "children": [] },
+        { "id": "61163b13-3430-4b41-9880-46779d5615d7", "name": "attendance-reports", "type": "component", "description": "Attendance reports section (coming soon)", "parents": ["c3e8a142-7f56-4b29-d1e0-9a6f3b8c0e51"], "children": [] }
       ]
     },
     {
@@ -295,6 +299,14 @@
           "children": []
         }
       ]
+    },
+    {
+      "id": "3abd49ce-fb3e-4248-88c7-99b1bc62e7aa",
+      "name": "quote",
+      "type": "webpage",
+      "description": "Get a quote page — custom pricing request form",
+      "parents": ["22d85d50-d362-47bd-99c3-c6794d3c181e"],
+      "children": []
     },
     {
       "id": "a3f2d871-6c49-4b85-e0d3-2f7a1c8b5e94",
