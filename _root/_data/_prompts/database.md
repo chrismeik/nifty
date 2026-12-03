@@ -29,7 +29,7 @@ Products with multiple data layers (e.g., raw staging + canonical + analytics) u
 
 ## init.sql
 
-Located at `_data/init.sql` inside each product (product-level `_data/` keeps its underscore). Rules:
+Located at `_data/_postgres/init.sql` inside each product (product-level `_data/` keeps its underscore). Rules:
 
 - All statements must be idempotent (`IF NOT EXISTS`)
 - Statements are split on `;` by bootstrap — do not use `;` inside function bodies or triggers
@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS billing.invoices (
 All data — reference/config and incremental pipeline output — lives in the same Hive-partitioned layout:
 
 ```
-_data/<product_name>/<schema>/<table>/date=YYYY-MM-DD/data.parquet
+_data/_postgres/<product_name>/<schema>/<table>/date=YYYY-MM-DD/data.parquet
 ```
 
 Seed tables are declared as `-- @seed:` comments at the top of `init.sql`. Each entry specifies a table name and loading strategy:

@@ -17,3 +17,14 @@ variable "region" {
   description = "AWS region for the lane's resources"
   type        = string
 }
+
+variable "project_home" {
+  description = "Path to the project home, scanned for product.json \"domain\" fields (set by tf.sh)"
+  type        = string
+}
+
+variable "server_instance_name" {
+  description = "Name tag of the EC2 instance serving this project's domains (SERVER_INSTANCE_NAME). Empty: no Elastic IP or DNS records are managed in this lane."
+  type        = string
+  default     = ""
+}

@@ -10,8 +10,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from prometheus_fastapi_instrumentator import Instrumentator
 import redis.asyncio as redis
 
-from _app.core import settings, bootstrap
-from _app._apscheduler.scheduler import start_scheduler, stop_scheduler, scheduler
+from _app.core import settings, startup, shutdown
+from _app._apscheduler.scheduler import scheduler
 from _app._studio import router as studio_router
 import warnings
 from pydantic import PydanticDeprecatedSince20
@@ -63,12 +63,12 @@ def _walk_routers(base_dir: Path, app: FastAPI):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await bootstrap()
-    start_scheduler()
+    # Runs every module's lifecycle.py (see _app/core.py)
+    await startup()
     try:
         yield
     finally:
-        stop_scheduler()
+        await shutdown()
 
 
 app = FastAPI(

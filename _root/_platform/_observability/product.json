@@ -1,0 +1,11 @@
+{
+  "id": "7e1ac0a1-5f1c-4ccb-8521-ba91abfc4d97",
+  "name": "_root/_platform/_observability",
+  "type": "system",
+  "description": "Observability stack \u2014 Loki, Promtail, Prometheus and Grafana containers (observability profile)",
+  "status": "active",
+  "parents": [
+    "4055b911-25b3-4f0d-880c-b542b543c2e0"
+  ],
+  "children": []
+}

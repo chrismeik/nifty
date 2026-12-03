@@ -2,7 +2,7 @@
 
 ## Overview
 
-`app/core.py` exposes `bootstrap()`, which is called automatically at API startup via FastAPI's lifespan hook. It delegates to `app/_postgres/bootstrap.py`, which is the single entry point for initializing all products and sub-products — database schemas and reference data.
+`_app/core.py` exposes `startup()` and `shutdown()`, which FastAPI's lifespan hook calls. They run every module's `lifecycle.py` in dependency order. Product bootstrap lives in `_app/_postgres/lifecycle.py`, whose `startup()` is the single entry point for initializing all products and sub-products — database schemas and reference data.
 
 ---
 
@@ -21,16 +21,16 @@
 For each directory that contains a `product.json`:
 
 1. **Load `.env`** — loaded using `load_dotenv(override=False)`. Existing environment variables are never overwritten.
-2. **Check for `_data/init.sql`** — if present, runs `_init_postgres()`, then `_load_reference_data()` based on `-- @seed:` comments in the file
+2. **Check for `_data/_postgres/init.sql`** — if present, runs `_init_postgres()`, then `_load_reference_data()` based on `-- @seed:` comments in the file
 3. **Recurse** → checks all non-underscore subdirectories for their own `product.json` and initializes them
 
-Bootstrap auto-detects database initialization by the presence of `_data/init.sql` — no `capabilities` flag in `product.json` is needed.
+Bootstrap auto-detects database initialization by the presence of `_data/_postgres/init.sql` — no `capabilities` flag in `product.json` is needed.
 
 ---
 
 ## Postgres Initialization (`_init_postgres`)
 
-Reads `_data/init.sql` (product-level `_data/` keeps its underscore) and executes each statement split on `;`. Use this file for:
+Reads `_data/_postgres/init.sql` (product-level `_data/` keeps its underscore) and executes each statement split on `;`. Use this file for:
 - `CREATE SCHEMA IF NOT EXISTS`
 - `CREATE TABLE IF NOT EXISTS`
 - Indexes and constraints
@@ -74,7 +74,7 @@ All strategies use `ON CONFLICT DO NOTHING` — re-running bootstrap never dupli
 ### Key rules
 - If no `-- @seed:` lines are present, nothing is loaded — prevents bootstrap from accidentally replaying pipeline-managed data
 - Entries must be in FK order — parent tables before child tables
-- Reference data and incremental pipeline data share the same `_data/` folder; `-- @seed:` comments are the explicit declaration of what bootstrap owns
+- Reference data and incremental pipeline data share the same `_data/_postgres/` folder; `-- @seed:` comments are the explicit declaration of what bootstrap owns
 
 ---
 

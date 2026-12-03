@@ -6,7 +6,7 @@ from _app._graphiti.seed import seed_product, seed_relationship
 ROOT_DIR = Path("/root-product")
 
 
-async def init():
+async def startup():
     await get_graphiti().build_indices_and_constraints()
 
     relationships: list[tuple[str, str, str]] = []
@@ -35,17 +35,41 @@ async def _walk(product_dir: Path, relationships: list):
     if not product_id:
         return
 
-    await seed_product(get_driver(), manifest)
-
-    for child_id in manifest.get("children", []):
-        if isinstance(child_id, str):
-            relationships.append((product_id, child_id, "child"))
-
-    for dep_id in manifest.get("depends_on", []):
-        if isinstance(dep_id, str):
-            relationships.append((product_id, dep_id, "dependency"))
+    await _seed_manifest(manifest, relationships)
 
     for sub_dir in sorted(product_dir.iterdir()):
         if sub_dir.is_dir() and not sub_dir.name.startswith("."):
             if (sub_dir / "product.json").exists():
                 await _walk(sub_dir, relationships)
+
+
+async def _seed_manifest(manifest: dict, relationships: list):
+    # Same edges as _postgres/lifecycle.py: string children are folder products
+    # (the walker seeds them); dict children are inline products seeded here.
+    product_id = manifest.get("id")
+    if not product_id:
+        return
+
+    await seed_product(get_driver(), manifest)
+
+    for child in manifest.get("children", []):
+        if isinstance(child, str):
+            relationships.append((product_id, child, "child"))
+        elif child.get("id"):
+            await _seed_manifest(child, relationships)
+            relationships.append((product_id, child["id"], "child"))
+
+    for dep_id in manifest.get("dependencies", []):
+        if isinstance(dep_id, str):
+            relationships.append((product_id, dep_id, "dependency"))
+
+
+async def shutdown():
+    from _app._graphiti import client
+
+    if client._graphiti is not None:
+        await client._graphiti.close()
+        client._graphiti = None
+    if client._driver is not None:
+        await client._driver.close()
+        client._driver = None

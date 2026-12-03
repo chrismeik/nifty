@@ -1,0 +1,31 @@
+# Paths are relative to this file. The build context is _root/_app.
+# Other modules add their own env vars and depends_on to this service.
+services:
+  api:
+    image: fastapi-api
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    volumes:
+      - ..:/_app
+      - ../../../:/root-product
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - LOG_LEVEL=${LOG_LEVEL}
+      - PYTHONPATH=/:/root-product
+      - ASTRO_URL=http://localhost
+      - ENVIRONMENT=${ENVIRONMENT:-sandbox}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    ports:
+      - "8000:8000"

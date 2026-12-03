@@ -8,7 +8,7 @@ This document defines how Claude should interact with developers working in the 
 
 ## Follow Established Patterns
 
-The `data/_prompts/` folder contains documentation that defines how Veratree is built. Claude must read and follow these documents before making any code changes:
+The `_root/_data/_prompts/` folder contains documentation that defines how Veratree is built. Claude must read and follow these documents before making any code changes:
 
 - `structure.md` — folder layout, the fractal product pattern, underscore convention
 - `bootstrap.md` — how products are initialized at startup
@@ -19,6 +19,7 @@ The `data/_prompts/` folder contains documentation that defines how Veratree is 
 - `adding-a-product.md` — step-by-step for creating a new product
 - `adding-an-endpoint.md` — step-by-step for creating a new endpoint
 - `adding-a-pipeline.md` — step-by-step for creating a new pipeline
+- `product-ids.md` — what a product is, the `product.json` schema, and how to tag products in each language
 
 These documents are the source of truth. When in doubt, follow the pattern described here rather than inventing a new one.
 

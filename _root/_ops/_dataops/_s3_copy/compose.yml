@@ -1,0 +1,11 @@
+services:
+  api:
+    environment:
+      - S3_COPY_ENABLED=${S3_COPY_ENABLED:-false}
+      - S3_COPY_BUCKET=${S3_COPY_BUCKET:-}
+      - S3_COPY_PREFIX=${S3_COPY_PREFIX:-}
+  worker:
+    environment:
+      - S3_COPY_ENABLED=${S3_COPY_ENABLED:-false}
+      - S3_COPY_BUCKET=${S3_COPY_BUCKET:-}
+      - S3_COPY_PREFIX=${S3_COPY_PREFIX:-}

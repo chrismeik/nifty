@@ -15,3 +15,7 @@ class DramatiqSettings(BaseSettings):
     @property
     def redis_cache_url(self) -> str:
         return self.REDIS_CACHE_URL or self.REDIS_URL or "redis://redis:6379/2"
+
+
+# core.py composes every module's app_settings into the app-wide Settings.
+app_settings = DramatiqSettings

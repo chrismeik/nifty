@@ -10,15 +10,16 @@ from _app._postgres.models import Base
 ROOT_DIR = Path("/root-product")
 
 
-async def init():
+async def startup():
     # SQLAlchemy model tables — always first
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-    # System schema (platform, system tables) must exist before any product registration
-    system_sql = ROOT_DIR / "_root" / "_data" / "_postgres" / "init.sql"
-    if system_sql.exists():
-        statements = [s.strip() for s in system_sql.read_text().split(";") if s.strip()]
+    # Module SQL: any _root module may ship an init.sql at its folder root
+    # (_postgres owns the system schema, _jobs the platform schema). Run them in
+    # dependency order before any product registration.
+    for module_sql in _module_sql_files(ROOT_DIR / "_root"):
+        statements = [s.strip() for s in module_sql.read_text().split(";") if s.strip()]
         async with engine.begin() as conn:
             for stmt in statements:
                 await conn.execute(text(stmt))
@@ -32,6 +33,30 @@ async def init():
         await _register_relationship(source_id, target_id, kind)
 
     print("✅ Bootstrap complete")
+
+
+def _module_sql_files(root: Path) -> list[Path]:
+    """init.sql files at _root module roots, dependencies first."""
+    found = {}
+    for manifest_path in sorted(root.rglob("product.json")):
+        sql = manifest_path.parent / "init.sql"
+        if sql.exists():
+            manifest = json.loads(manifest_path.read_text())
+            found[manifest["id"]] = (sql, manifest.get("dependencies", []))
+
+    ordered, seen = [], set()
+
+    def visit(pid, stack=()):
+        if pid in seen or pid not in found or pid in stack:
+            return
+        for dep in found[pid][1]:
+            visit(dep, stack + (pid,))
+        seen.add(pid)
+        ordered.append(found[pid][0])
+
+    for pid in sorted(found, key=lambda p: str(found[p][0])):
+        visit(pid)
+    return ordered
 
 
 async def _init_product(product_dir: Path, relationships: list):

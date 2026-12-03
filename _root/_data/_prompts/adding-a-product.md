@@ -21,14 +21,20 @@ Only create a frontend if this product needs a web frontend.
 
 ```json
 {
+  "id": "<uuid4>",
   "name": "<name>",
+  "type": "product",
   "description": "",
   "status": "active",
+  "parents": ["<parent-uuid>"],
+  "children": [],
   "capabilities": {
     "routes": true
   }
 }
 ```
+
+Generate the id once with `python3 -c "import uuid; print(uuid.uuid4())"`, and add it to the parent's `children`. See `product-ids.md` for the full schema and for how to tag the product's code.
 
 ### 3. Create `_app/__init__.py`
 
@@ -74,7 +80,7 @@ CREATE TABLE IF NOT EXISTS <name>.<table> (
 )
 ```
 
-Bootstrap auto-detects the presence of `_data/init.sql` — no `capabilities` flag needed in `product.json`.
+Bootstrap auto-detects the presence of `_data/_postgres/init.sql` — no `capabilities` flag needed in `product.json`.
 
 ### 6. Add reference data (if needed)
 
@@ -126,7 +132,7 @@ base: '/<name>',
 server: { host: true, port: <unique_port> }
 ```
 
-Add the service to `_root/_platform/_compose/compose.yml` pointing the build context and bind mount at `<name>/_platform/_astro`, and add a location block to `_root/_platform/_nginx/nginx.conf`.
+Define the Astro service in `<name>/_platform/_compose/compose.override.yml`, with the build context and bind mount pointing at `<name>/_platform/_astro` (paths relative to `_root/_platform/_compose/`). `up.sh` picks the override up automatically. Ship the product's nginx config as `<name>/_platform/_nginx/nginx.<ENVIRONMENT>.conf`. Never edit the generated `_root/_platform/_compose/compose.yml`.
 
 ### 9. Restart the API
 
@@ -140,7 +146,8 @@ Auto-discovery in `main.py` finds the new `_app` module via `product.json` — n
 
 ## Checklist
 
-- [ ] `product.json` present with correct name and capabilities
+- [ ] `product.json` present with a new `id`, correct name, type, parents, and capabilities, and listed in the parent's `children`
+- [ ] Inline sub-products registered as `children` objects and tagged in code (see `product-ids.md`)
 - [ ] `_app/__init__.py` with a `router` (if `routes: true`)
 - [ ] `.env` and `.gitignore` at product root
 - [ ] `_data/_postgres/init.sql` written idempotently (if database needed)

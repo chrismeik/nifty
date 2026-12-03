@@ -8,26 +8,28 @@ Ask: "Would every product under this umbrella ever need this data?" If yes, it b
 
 ## Structure
 
-Every `_data/` folder contains:
+Every product's `_data/_postgres/` folder contains:
 - `init.sql` — creates the schemas and tables this product owns
 - `<product-name>/<schema>/<table>/<partition>/data.parquet` — seed data
 
-The subfolder under `_data/` must match the product's `"name"` field in `product.json`. Bootstrap uses this to locate the right parquet files.
+The subfolder under `_data/_postgres/` must match the product's `"name"` field in `product.json`. Bootstrap uses this to locate the right parquet files.
 
 ```
 product/acme/
 ├── _data/
-│   ├── init.sql                          # creates core.* schema
-│   └── acme/                             # matches "name": "acme"
-│       └── core/
-│           ├── local_education_agencies/
-│           │   └── date=2026-10-07/data.parquet
-│           ├── schools/
-│           ├── sessions/
-│           └── sis_configurations/
+│   └── _postgres/
+│       ├── init.sql                      # creates core.* schema
+│       └── acme/                         # matches "name": "acme"
+│           └── core/
+│               ├── local_education_agencies/
+│               │   └── date=2026-10-07/data.parquet
+│               ├── schools/
+│               ├── sessions/
+│               └── sis_configurations/
 └── notify/
     └── _data/
-        └── init.sql                      # creates analytics.* schema
+        └── _postgres/
+            └── init.sql                  # creates analytics.* schema
                                           # no seed data — analytics tables start empty
 ```
 
@@ -69,7 +71,7 @@ Not every product needs one. `attendance` is a pure organizational folder — it
 
 ## product.json Wiring
 
-`product.json` has no data-related fields. The presence of `_data/init.sql` is enough — bootstrap detects it automatically and drives everything from there. No `capabilities` flag, no `seed_order` array.
+`product.json` has no data-related fields. The presence of `_data/_postgres/init.sql` is enough — bootstrap detects it automatically and drives everything from there. No `capabilities` flag, no `seed_order` array.
 
 ## Declaring Seed Order in init.sql
 

@@ -6,3 +6,7 @@ class FastAPISettings(BaseSettings):
     ALLOWED_ORIGINS: str = ""
     ASTRO_URL: str = "http://localhost"
     LOG_LEVEL: str = "INFO"
+
+
+# core.py composes every module's app_settings into the app-wide Settings.
+app_settings = FastAPISettings

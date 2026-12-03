@@ -1,192 +1,163 @@
-# Product ID System
+# Products: Registry and Tagging
 
-> **Status: Not yet implemented.** This document describes a pattern we are designing toward. Nothing described here exists in the codebase yet. When building new features, keep this pattern in mind — but do not implement it until explicitly instructed.
+Everything in a Veratree project is a product: the platform, a department, a website, a page, a schema, a pipeline step, a container. Each product has a permanent UUID, is registered in a `product.json`, and, where its code shares a file with other products, is tagged in that code with the same UUID.
 
-This project uses a fractal product graph to track every part of the codebase as a named, identifiable product. Every page, component, CSS section, and sub-section of UI carries a UUID that links it to a central registry. This document explains the schema, tagging rules, and how to use the system when working in this codebase.
-
----
-
-## Core Concept
-
-Everything is a product. A department owns products. A product owns pages and components. A page owns sections. A section owns sub-sections. This nesting can go as deep as needed — it is fractal by design.
-
-Each product has a UUID. That UUID appears in three places:
-1. `product.json` — the registry entry
-2. The HTML — as a custom `<product>` element wrapping the DOM it owns
-3. The CSS — as a comment block wrapping the rules it owns
-
-All three always use the same UUID for the same thing.
+The registry is live. At API startup `_app/_postgres/lifecycle.py` writes every product and edge into `system.products` and `system.product_relationships`, and `_app/_graphiti/lifecycle.py` mirrors the same graph into Neo4j. Grepping a UUID returns the product's whole scope: its manifest, its tagged code, and everything that depends on it.
 
 ---
 
-## product.json Schema
+## What counts as a product
 
-Every product folder contains a `product.json`. Products without their own folder are declared inline as `children` in their parent's `product.json`.
+A thing is a product when it has its own purpose and a boundary you could point at: you would want to find all of its code, alert on it, or delete it as one unit. If you would describe it to someone by name ("the worker container", "the hero section", "the leads table", "the contacts step"), it is a product.
+
+There are two kinds, and they differ only in where they are declared:
+
+| Kind | Declared in | Ownership of files |
+|------|-------------|--------------------|
+| **Folder product** | its own `<folder>/product.json` | owns every file under its folder, down to the next folder that has its own `product.json` |
+| **Inline product** | an object in its parent's `children` array | owns nothing by location; owns exactly the code wrapped in its tags |
+
+Promote an inline product to a folder product when it gets files of its own or grows many children.
+
+**Not products:** caches (`__pycache__`, `.terraform`), generated output, data partitions (`date=YYYY-MM-DD/`), and secrets (`.env`). Folders that are gitignored on purpose (for example the host-only `_root/_ops/utils/`) stay unregistered until they are tracked.
+
+---
+
+## The product tree (fractal groups)
+
+The same shape repeats at every level, so a product is described by where it sits:
+
+```
+project home                 (veratree/root, veratree/marketing, veratree/product, veratree/finance, veratree/ops, veratree/bot)
+├── _root                    system: the platform, synced from root into every project
+│   ├── _app                 runtime modules: _fastapi, _dramatiq, _apscheduler, _postgres, _jobs, ...
+│   ├── _data                platform data: _postgres (system SQL), _prompts, _docs
+│   ├── _platform            infrastructure: _compose (and its containers), _nginx, _terraform
+│   └── _ops                 operations: _dataops/_s3_copy
+└── <department or product>  marketing, product, finance, ops, bot, ...
+    ├── <product>            niftyedtools.com, attendance, feeds, ...
+    │   ├── <sub-product>    powerschool, notify, ...
+    │   │   └── inline       webpage → component → sub-component
+    │   │                    database → schema → table
+    │   │                    pipeline → task
+    │   └── _app, _data, _platform   templated slots, each its own folder product
+    └── ...
+```
+
+- **Project home.** The top folder has no `product.json`. Top-level manifests list the shared project-home id `93997f5a-b389-462e-b910-892d76aba8ec` as their parent, and bootstrap skips that edge because the node is not on disk.
+- **`_root` system tree.** Every module (`_app/_postgres`, `_platform/_nginx`, ...) is a folder product of type `system`, named by its path, and keeps all of its pieces in its own folder (see `structure.md`, Module fragments). A container belongs to the module whose `compose.yml` defines it.
+- **Department and product trees.** Business products live beside `_root`. They use the same `_app` / `_data` / `_platform` slots and nest sub-products as plain (non-underscore) folders.
+- **Inline leaves.** Pages, components, schemas, tables, and pipeline steps are usually inline children of the folder product that holds their files.
+
+---
+
+## product.json schema
 
 ```json
 {
-  "id": "uuid",
-  "name": "kebab-case-name",
-  "type": "system | department | product | webpage | component",
+  "id": "uuid-v4",
+  "name": "_root/_platform/_compose",
+  "type": "system",
   "description": "One sentence.",
-  "status": "active | inactive",
+  "status": "active",
   "parents": ["parent-uuid"],
-  "children": [],
-  "dependencies": ["shared-component-uuid"],
-  "capabilities": {}
+  "children": [
+    "folder-sub-product-uuid",
+    {
+      "id": "uuid-v4",
+      "name": "product/attendance/notify-contacts",
+      "type": "system",
+      "description": "One sentence.",
+      "status": "active",
+      "parents": ["uuid-of-_compose"],
+      "children": [],
+      "dependencies": ["uuid-of-_root/_app/_jobs"]
+    }
+  ],
+  "dependencies": [],
+  "capabilities": {},
+  "schedules": []
 }
 ```
 
-### Fields
-
-**`id`** — UUID v4. Generated once, never changed. This is the permanent identity of the product.
-
-**`name`** — kebab-case. Must be unique across the entire system (enforced by `system.products`).
-
-**`type`** — One of:
-- `system` — the root node
-- `department` — a business domain (e.g. `marketing`, `product`)
-- `product` — a deployable or distributable thing (e.g. `acme.com`, `powerschool`)
-- `webpage` — a page rendered at a URL (e.g. `index`, `about`, `calculator`)
-- `component` — a reusable UI piece (e.g. `nav`, `footer`, `index-hero`)
-
-**`parents`** — Direct parent IDs only. No grandparents. A product can have multiple parents (e.g. a shared component used in two departments).
-
-**`children`** — Inline sub-products that don't have their own folder. Each child has the full schema recursively. Use this for sections of a page or sub-components of a component.
-
-**`dependencies`** — IDs of shared Astro components this product imports. This is distinct from `parents` — a dependency is something you *use*, not something that *owns* you. Example: a page that imports `Nav.astro` lists nav's ID in `dependencies`.
-
-**`capabilities`** — Feature flags for bootstrap (e.g. `"postgres": true`).
-
-### Ownership vs. Usage
-
-- `parents` / `children` = ownership tree (who owns whom)
-- `dependencies` = usage graph (who uses whom)
-
-A shared component like `Nav.astro` is *owned by* `acme.com` (its parent). It is *used by* `index`, `about`, and `calculator` (its dependents). Those pages list nav's ID in their `dependencies` — they do not become nav's parents.
+| Field | Rule |
+|-------|------|
+| `id` | UUID v4, generated once (`python3 -c "import uuid; print(uuid.uuid4())"`), never changed or reused. |
+| `name` | Unique across the project (`system.products.name` is `UNIQUE`). Folder products use their path from the project home (`_root/_app/_jobs`, `product/attendance`). Inline products use the parent name plus a slug (`product/attendance/notify-contacts`), or, for web components, a kebab-case name prefixed by the page (`index-hero-stats`). |
+| `type` | One of `system`, `department`, `product`, `webpage`, `component`, `database`, `schema`, `table`, `pipeline`, `task`, `adapter`. Add a new type to this list before using it. |
+| `parents` | Direct parents only. Folder products list their folder parent. A product may have more than one parent. |
+| `children` | A **string** is the id of a folder sub-product (it has its own `product.json`). An **object** is an inline product with this full schema, recursively. Keep links two-way: the child lists the parent in `parents`, and the parent lists the child in `children`. |
+| `dependencies` | Products this one *uses* but does not own (a page using `nav`, a pipeline using `_root/_app/_jobs`). Ownership goes in `parents` and `children`. Products list the `_root` modules they rely on here. |
+| `capabilities` | Bootstrap and discovery flags, such as `"routes": true`. `"core": true` marks a `_root` module every project needs. |
+| `schedules` | Optional cron or interval jobs. See `structure.md`. |
 
 ---
 
-## HTML Tagging
+## Tagging in code
 
-Use a custom `<product>` HTML element to mark the DOM boundaries of a product.
+### The ownership rule
 
-```html
-<product id="uuid">
-  <!-- all HTML owned by this product -->
-</product>
+A file is owned by the nearest `product.json` above it, so **most code needs no tag**. Add a tag only where a block of code belongs to a different product than the file's folder:
+
+1. **Inline products.** Code for an inline child (a page section, a table, a pipeline step) is wrapped in that child's tag, even inside its parent's folder.
+2. **Shared and aggregate files.** Files that collect pieces of many products wrap each piece in its owner's tag. In `_root` the assembled files (`_app/requirements.txt`, `_platform/_compose/.env.example`) are tagged by `assemble.py`; nothing tags them by hand.
+
+In `_root`, a tag you would have to write by hand outside a module's folder is a sign the code has leaked: move it into the module as a fragment instead.
+
+Leave untagged: code owned by the file's own folder product, file-wide boilerplate (imports, resets, headers, `-- @seed:` lines), and shared pieces with no single owner (for example the `redis` library, which several modules use).
+
+Every tag is an open and close pair with the same UUID, and the UUID must exist in some `product.json`. Tags nest, and an inner tag closes before its outer tag. Each tag sits on its own line.
+
+### Tag syntax by language
+
+| Language group | Files | Open / close |
+|----------------|-------|--------------|
+| Markup | `.html`, `.astro` templates, JSX/TSX markup | `<product id="uuid">` … `</product>` (a real element) |
+| Stylesheets | `.css`, `.scss`, `<style>` blocks | `/* <product id="uuid"> */` … `/* </product> */` |
+| SQL | `.sql` | `-- <product id="uuid">` … `-- </product>` |
+| Hash-comment files | `.py`, `.yml`/`.yaml`, `.toml`, `.sh`, `Dockerfile`, `.tf`, `nginx.conf`, `requirements.txt`, `.env.example` | `# <product id="uuid">` … `# </product>` |
+| C-style scripts | `.js`, `.ts`, `.mjs`, Astro frontmatter | `// <product id="uuid">` … `// </product>` |
+| Markdown | `.md` | `<!-- <product id="uuid"> -->` … `<!-- </product> -->` |
+| JSON | `.json` | No tag, since JSON has no comments. `product.json` is itself the registration, and other JSON is owned by its folder. Split a JSON file that mixes products. |
+
+### Language rules
+
+**HTML and Astro markup.** Wrap the DOM a product owns, nesting page, then section, then sub-section. Do not wrap a component's own `<slot />` or layout root with its own id, because the file already belongs to it through `product.json`. Do not tag resets, global tokens, or page-level layout wrappers.
+
+**CSS.** The id matches the HTML tag for the same product. Fold `@media` rules into the block they affect. Do not tag resets, `html`/`body`, `@import`, or shared utilities (`.container`, `.section`). Delete dead CSS rather than tagging it.
+
+**SQL.** Wrap a schema, and nest each table it owns inside it. Keep `-- @db:` and `-- @seed:` lines at the top of the file, outside any tag. Never put a `;` on a tag line, because bootstrap splits `init.sql` on semicolons.
+
+**Python.** Modules are owned by their folder and are not tagged. When a module is an inline product, such as a pipeline step under `_app/tasks/`, wrap the whole file: the open tag on line 1 above the docstring and the close tag on the last line. In an aggregator file, wrap only whole top-level blocks (functions, classes, or import groups), never part of an expression. The `_PRODUCT` string used by `_jobs` is a job label, not a tag, so do not replace it with a UUID.
+
+**YAML.** Put the tag at the indentation of the key it wraps, and wrap the whole entry. A module's own `compose.yml` needs no tags. Do not tag top-level keys (`services:`, `volumes:`).
+
+**requirements.txt, .env.example, and other line-based config.** Wrap the lines one product needs, under the existing section comment. Leave lines that several products share untagged.
+
+**Markdown.** Docs inside a product's own folder are untagged. In shared docs (such as `_prompts/`), tag a section only when the whole section documents one product, and do not tag passing mentions.
+
+---
+
+## Checking the registry
+
+Run these checks after adding or moving products:
+
+- Every tracked folder has a `product.json`, except the project home and gitignored folders.
+- Every id is unique, every `children` string resolves to a manifest, and every parent lists the child back.
+- A folder product's `name` equals its path from the project home.
+- Every UUID in a tag exists in some `product.json` (otherwise it is an orphaned tag), and every inline product has at least one tag (otherwise it is untagged or dead).
+
+```bash
+# Orphaned tags: tag UUIDs with no manifest entry
+comm -23 \
+  <(git grep -hoE '<product id="[0-9a-f-]{36}"' -- ':!*product.json' | grep -oE '[0-9a-f-]{36}' | sort -u) \
+  <(git grep -hoE '"id": *"[0-9a-f-]{36}"' -- '*product.json' | grep -oE '[0-9a-f-]{36}' | sort -u)
 ```
 
-### Rules
-
-**Do tag** a section when it has its own entry in `product.json` — whether that's a top-level product, a webpage, or an inline child component.
-
-**Do nest** product tags. A page tag wraps everything; section tags sit inside it; sub-section tags sit inside those.
-
-```html
-<product id="page-uuid">
-  <product id="hero-uuid">
-    <product id="hero-text-uuid">
-      ...
-    </product>
-    <product id="hero-stats-uuid">
-      ...
-    </product>
-  </product>
-</product>
-```
-
-**Do not tag** a component file's slot or layout wrapper with its own ID — the file's identity is already in `product.json`. A `<slot />` wrapping itself is circular and adds no information.
-
-**Do not tag** base resets, global tokens, or foundational layout wrappers that belong to the page as a whole — these are inferred as owned by the page.
-
 ---
 
-## CSS Tagging
+## Using the ids
 
-Use paired CSS comments to mark which product owns a group of CSS rules.
-
-```css
-/* <product id="uuid"> */
-.some-class { ... }
-.some-other-class { ... }
-/* </product> */
-```
-
-### Rules
-
-**Do tag** when a CSS section styles a specific named product (e.g. the nav, a hero section, a result card). The ID in the comment must match the HTML tag ID and the product.json ID for the same thing.
-
-**Do not tag** base resets (`*, *::before, *::after`), `html`/`body` rules, or `@import` statements — these are inferred as owned by the file/page that contains them.
-
-**Do not tag** shared utility sections (`.section`, `.container`, `.eyebrow`, etc.) that are page-level layout helpers with no specific sub-product owner — leave them untagged and they are inferred as belonging to the page.
-
-**Do fold** responsive `@media` rules into the product block they affect, rather than leaving them in a separate block at the bottom of the file.
-
-**Before tagging, strip dead CSS.** If a CSS section defines classes that are not used anywhere in the current HTML, remove it. Dead CSS should not be tagged — tagging it implies it is active.
-
----
-
-## Database
-
-Product relationships are stored in `system.product_relationships`:
-
-```sql
-CREATE TABLE system.product_relationships (
-    source_id UUID NOT NULL REFERENCES system.products(id) ON DELETE CASCADE,
-    target_id UUID NOT NULL REFERENCES system.products(id) ON DELETE CASCADE,
-    kind      VARCHAR(50) NOT NULL CHECK (kind IN ('child', 'parent', 'dependency')),
-    PRIMARY KEY (source_id, target_id, kind)
-);
-```
-
-`bootstrap.py` reads every `product.json` at startup and writes all products and relationships to the DB. It handles:
-- Folder-based products (own `product.json`)
-- Inline children (nested in parent's `product.json`)
-- Parent edges
-- Dependency edges
-
----
-
-## Using the System
-
-### Development
-
-When asked to build or change a feature, look up its product ID first. Then grep the codebase for that UUID — every file that references it (HTML tag, CSS block, product.json) defines the full scope of the feature. You know exactly which CSS belongs to it, which components it depends on, and which pages render it. You won't accidentally edit a sibling's CSS or miss a file.
-
-When adding a new section to a page:
-1. Generate a UUID
-2. Add a `product.json` child entry under the page
-3. Wrap the HTML in `<product id="uuid">`
-4. Wrap the CSS in `/* <product id="uuid"> */ ... /* </product> */`
-
-### Code Cleanup
-
-Cross-reference product IDs between `product.json` and the codebase:
-
-- A UUID in `product.json` with no matching `<product>` tag in any HTML file → untagged or dead product
-- A `<product>` tag in HTML with no matching UUID in `product.json` → orphaned tag
-- A CSS block tagged with a UUID that doesn't exist in `product.json` → orphaned styles
-- A CSS section with no tag and classes not used anywhere → dead CSS, delete it
-
-The fractal structure also reveals scope creep: if a leaf component has accumulated many children, it may need its own folder and `product.json`.
-
-### Monitoring and Alerting
-
-Map errors, slow queries, and failed requests back to a product ID. Instead of "the homepage is slow," you can pinpoint "the `index-demo` component (`9e59d01c`) — the Cal.com embed — is timing out."
-
-Benefits:
-- Set alert thresholds per product, not per page
-- Track error rates at the component level
-- The parent/child graph enables rollup: an alert on `index-hero-stats` automatically bubbles up to `index-hero` → `index` → `acme.com`
-- Regressions surface in the exact sub-product that regressed, not the whole page
-
----
-
-## Naming Conventions
-
-- Top-level components: `nav`, `footer`, `layout`, `page-styles`
-- Sub-components of a component: `nav-logo`, `nav-links`, `nav-mobile-menu`
-- Page sections: `index-hero`, `index-problem`, `about-team`
-- Sub-sections of a page section: `index-hero-text`, `index-hero-stats`, `index-problem-pains`, `index-problem-callout`
-- Names must be unique across the entire system — prefix with page name when needed to avoid collisions (e.g. `nav-logo` and `footer-logo` are distinct, not just `logo`)
+- **Development.** Before changing a feature, grep its UUID. The hits are its manifest, its tagged code, and the manifests that depend on it, which together are the full scope of the change.
+- **Cleanup.** An orphaned tag, an inline product with no tags, or an untagged block of unused code each point to dead or misfiled code.
+- **Monitoring.** Errors and slow queries map to a product id, and the parent chain rolls them up: an alert on `index-hero-stats` rolls up to `index-hero`, then `index`, then `niftyedtools.com`.

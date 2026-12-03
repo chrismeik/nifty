@@ -4,6 +4,11 @@
   "type": "system",
   "description": "Copies files ETL writes into the containers to S3, right after each write",
   "status": "active",
-  "parents": ["518fcd32-1dcd-4ba2-b721-b2377d7e81d4"],
-  "children": []
+  "parents": [
+    "518fcd32-1dcd-4ba2-b721-b2377d7e81d4"
+  ],
+  "children": [],
+  "dependencies": [
+    "2dfc03ac-dcf4-4eed-9efe-236050cb04a8"
+  ]
 }

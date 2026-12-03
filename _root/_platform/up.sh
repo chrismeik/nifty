@@ -8,6 +8,9 @@ ROOT_DIR="$(dirname "$(dirname "$SCRIPT_DIR")")"
 # "sandbox" run; other lanes (e.g. prod) are set by the deploy that calls this script.
 export ENVIRONMENT="${ENVIRONMENT:-sandbox}"
 
+# Rebuild compose.yml, requirements.txt and .env.example from the module fragments
+python3 "$SCRIPT_DIR/assemble.py"
+
 CMD="docker compose -f $SCRIPT_DIR/_compose/compose.yml --env-file $SCRIPT_DIR/_compose/.env"
 
 # Autodiscover product-level overrides

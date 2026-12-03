@@ -1,0 +1,53 @@
+# Paths are relative to this file. The worker runs the image the api service builds.
+services:
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--save", "60", "1"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+
+  worker:
+    image: fastapi-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ..:/_app
+      - ../../../:/root-product
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - REDIS_BROKER_URL=${REDIS_BROKER_URL}
+      - REDIS_CACHE_URL=${REDIS_CACHE_URL}
+      - ENABLE_WORKER_METRICS=${ENABLE_WORKER_METRICS}
+      - WORKER_METRICS_PORT=${WORKER_METRICS_PORT}
+      - DB_NULLPOOL=1
+      - PYTHONPATH=/:/root-product
+      - ENVIRONMENT=${ENVIRONMENT:-sandbox}
+    command: dramatiq _app._dramatiq.tasks _app._dramatiq.task_registry --processes 1 --threads 4
+    ports:
+      - "8001:8001"
+
+  # The api uses redis for rate limiting and the broker.
+  api:
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      - REDIS_URL=${REDIS_URL}
+      - REDIS_BROKER_URL=${REDIS_BROKER_URL}
+      - REDIS_CACHE_URL=${REDIS_CACHE_URL}
+
+volumes:
+  redis_data:

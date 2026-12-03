@@ -1,0 +1,6 @@
+# Keys no single _root module owns, passed to the api for products to use.
+services:
+  api:
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
